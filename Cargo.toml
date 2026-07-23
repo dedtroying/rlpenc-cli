@@ -1,0 +1,9 @@
+[package]
+name = "rlpenc-cli"
+version = "0.1.0"
+edition = "2021"
+authors = ["dedtroying"]
+license = "MIT"
+description = "RLP encoder CLI for nested byte arrays"
+
+[dependencies]
