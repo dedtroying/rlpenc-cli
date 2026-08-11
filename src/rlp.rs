@@ -136,3 +136,54 @@ pub fn to_hex(bytes: &[u8]) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn hex_of(item: &Item) -> String {
+        to_hex(&item.encode())
+    }
+
+    #[test]
+    fn single_low_byte_is_itself() {
+        assert_eq!(hex_of(&Item::Bytes(vec![0x01])), "01");
+    }
+
+    #[test]
+    fn empty_bytes_use_short_string_prefix() {
+        assert_eq!(hex_of(&Item::Bytes(Vec::new())), "80");
+    }
+
+    #[test]
+    fn three_item_list_matches_vector() {
+        let items = parse_items("0x01,0x02,0x03").unwrap();
+        assert_eq!(hex_of(&Item::List(items)), "c3010203");
+    }
+
+    #[test]
+    fn nested_bracket_syntax_builds_list_items() {
+        let items = parse_items("[0x01,0x02],0x03").unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(hex_of(&Item::List(items)), "c4c2010203");
+    }
+
+    #[test]
+    fn long_bytes_get_length_of_length_prefix() {
+        let encoded = Item::Bytes(vec![0x61; 56]).encode();
+        assert_eq!(encoded[0], 0xb8);
+        assert_eq!(encoded[1], 56);
+        assert_eq!(encoded.len(), 58);
+    }
+
+    #[test]
+    fn odd_hex_is_rejected() {
+        assert!(parse_items("0x1").is_err());
+    }
+
+    #[test]
+    fn hex_roundtrip_preserves_bytes() {
+        let bytes = vec![0x00, 0x7f, 0x80, 0xff];
+        assert_eq!(parse_hex(&to_hex(&bytes)).unwrap(), bytes);
+    }
+}
