@@ -13,4 +13,6 @@ Output:
 c3010203
 ```
 
+Invalid hex exits with status 1; missing arguments exit with status 2.
+
 Run the unit tests with `cargo test`.
